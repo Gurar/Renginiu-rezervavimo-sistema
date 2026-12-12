@@ -41,4 +41,25 @@ public class CustomUserDetailsServiceTest {
 
         assertEquals("admin", userDetails.getUsername());
     }
+
+    @Test
+    void shouldExposeStoredPasswordAndNoAuthorities() {
+        UserCredential userCredential = new UserCredential(null, "admin", "hash");
+        when(userCredentialRepository.findByUsername("admin")).thenReturn(Optional.of(userCredential));
+
+        UserDetails userDetails = customUserDetailsService.loadUserByUsername("admin");
+
+        assertEquals("hash", userDetails.getPassword());
+        org.junit.jupiter.api.Assertions.assertTrue(userDetails.getAuthorities().isEmpty());
+    }
+
+    @Test
+    void shouldThrowWhenUserNotFound() {
+        when(userCredentialRepository.findByUsername("ghost")).thenReturn(Optional.empty());
+
+        org.springframework.security.core.userdetails.UsernameNotFoundException ex = org.junit.jupiter.api.Assertions.assertThrows(
+                org.springframework.security.core.userdetails.UsernameNotFoundException.class,
+                () -> customUserDetailsService.loadUserByUsername("ghost"));
+        org.junit.jupiter.api.Assertions.assertTrue(ex.getMessage().contains("ghost"));
+    }
 }
