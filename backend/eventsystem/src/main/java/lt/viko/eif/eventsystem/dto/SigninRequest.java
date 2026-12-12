@@ -1,7 +1,11 @@
 package lt.viko.eif.eventsystem.dto;
 
+import jakarta.validation.constraints.NotBlank;
+
 public class SigninRequest {
+    @NotBlank(message = "Username is required")
     private String username;
+    @NotBlank(message = "Password is required")
     private String password;
 
     public String getUsername() {
