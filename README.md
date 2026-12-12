@@ -12,6 +12,7 @@ The project is designed for event management and participant registration. The s
 - Java 21
 - Spring Boot
 - Hibernate / JPA
+- CI
 ## Frontend
 - React
 ## 😃 Authors
