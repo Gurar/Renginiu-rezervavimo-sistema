@@ -31,3 +31,13 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# H2 database files
+/data/
+*.mv.db
+*.trace.db
+
+# H2 database files
+/data/
+*.mv.db
+*.trace.db
