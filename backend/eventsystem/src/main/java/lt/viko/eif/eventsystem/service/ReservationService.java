@@ -5,6 +5,7 @@ import lt.viko.eif.eventsystem.client.response.TicketmasterEvent;
 import lt.viko.eif.eventsystem.db.EventRepository;
 import lt.viko.eif.eventsystem.db.ReservationRepository;
 import lt.viko.eif.eventsystem.dto.ReservationResponse;
+import lt.viko.eif.eventsystem.exception.CustomException;
 import lt.viko.eif.eventsystem.model.Event;
 import lt.viko.eif.eventsystem.model.Reservation;
 import lt.viko.eif.eventsystem.model.User;
@@ -46,7 +47,7 @@ public class ReservationService {
         }
 
         if ( event.getReservedSeats() >= event.getTotalSeats() )
-            throw new RuntimeException( "No available seats" );
+            throw new CustomException( "No available seats" );
 
         event.setReservedSeats( event.getReservedSeats() + 1 );
 
