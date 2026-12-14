@@ -1,8 +1,6 @@
 # Renginių rezervavimo sistema
 
-Renginių rezervavimo sistema – mokomasis VIKO projektas, skirtas renginių peržiūrai, naudotojų registracijai ir prisijungimui bei renginių rezervacijai. Backend dalis realizuota naudojant Java 21 ir Spring Boot. Renginių informacija gaunama iš Ticketmaster API, o naudotojų, renginių ir rezervacijų duomenys saugomi H2 duomenų bazėje.
-
-> **Projekto paskirtis:** mokomasis projektas, skirtas demonstravimui ir mokymuisi.
+Renginių rezervavimo sistema – projektas, skirtas renginių peržiūrai, naudotojų registracijai ir prisijungimui bei renginių rezervacijai. Backend dalis realizuota naudojant Java 21 ir Spring Boot. Renginių informacija gaunama iš Ticketmaster API, o naudotojų, renginių ir rezervacijų duomenys saugomi H2 duomenų bazėje.
 
 ## Funkcionalumas
 
