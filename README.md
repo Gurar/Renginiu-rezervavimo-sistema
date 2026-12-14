@@ -101,21 +101,12 @@ Backend pagal numatytąją Spring Boot konfigūraciją paleidžiamas adresu `htt
 
 Renginių gavimui iš Ticketmaster API reikalingas `TICKETMASTER_API_KEY` aplinkos kintamasis.
 
-Windows PowerShell:
+Application.properties:
 
-```powershell
-$env:TICKETMASTER_API_KEY="JUSU_TICKETMASTER_API_RAKTAS"
+```
+ticketmaster.api.key="JUSU_TICKETMASTER_API_RAKTAS"
 .\mvnw.cmd spring-boot:run
 ```
-
-Linux / macOS:
-
-```bash
-export TICKETMASTER_API_KEY="JUSU_TICKETMASTER_API_RAKTAS"
-./mvnw spring-boot:run
-```
-
-Niekada neįkelkite tikro API rakto į GitHub saugyklą.
 
 ## Duomenų bazė
 
