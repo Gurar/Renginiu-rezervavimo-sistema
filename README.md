@@ -32,6 +32,7 @@ Renginių rezervavimo sistema – mokomasis VIKO projektas, skirtas renginių pe
 | Postman | Rankinė API patikra |
 | JaCoCo | Kodo padengimo matavimas |
 | GitHub Actions | CI automatizacija |
+| React | Frontend biblioteka |
 
 ## Projekto struktūra
 
@@ -54,14 +55,12 @@ Renginiu-rezervavimo-sistema/
 └── README.md
 ```
 
-## Komanda ir atsakomybės
-
-Projektą atlieka 2 studentai. Prieš pateikiant darbą būtina užpildyti tikrus komandos narių vardus ir faktiškai atliktų darbų pasiskirstymą.
+## Komanda
 
 | Komandos narys | Atsakomybės |
 |---|---|
-| `[Studento 1 vardas pavardė]` | `[Įrašyti faktiškai atliktus darbus]` |
-| `[Studento 2 vardas pavardė]` | `[Įrašyti faktiškai atliktus darbus]` |
+| `[Kirill Korobov]` |
+| `[Ježy Kozlovski]` | 
 
 ## Reikalavimai aplinkai
 
