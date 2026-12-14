@@ -224,9 +224,6 @@ Pagal projekto dokumentaciją workflow paleidžiamas po `push` arba `pull_reques
 
 ### Paskutinio CI vykdymo įrodymas
 
-Prieš pateikdami dokumentaciją įkelkite naujausio sėkmingo GitHub Actions vykdymo ekrano kopiją, kurioje matyti `Backend Tests` darbo sėkmingas užbaigimas. Taip pat pridėkite JaCoCo ataskaitos arba atsisiųsto artefakto ekrano kopiją.
-
-`[ČIA ĮKELTI GITHUB ACTIONS SĖKMINGO VYKDYMO EKRANO KOPIJĄ]`
 
 ## Testavimo strategija
 
