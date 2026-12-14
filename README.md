@@ -170,6 +170,7 @@ Pagal projekto dokumentaciją workflow paleidžiamas po `push` arba `pull_reques
 
 ### Paskutinio CI vykdymo įrodymas
 
+<img width="1106" height="366" alt="image" src="https://github.com/user-attachments/assets/ee04a907-fc37-4f3b-9276-f0dd441ea983" />
 
 ## Testavimo strategija
 
