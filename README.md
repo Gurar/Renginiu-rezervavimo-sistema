@@ -168,47 +168,6 @@ target/surefire-reports/
 
 Projekte taip pat aprašyti Cucumber scenarijai. `CucumberTestRunner` vykdymas šiuo metu nėra integruotas į standartinį Maven / CI procesą, todėl Cucumber scenarijus reikia paleisti atskirai pagal projekto konfigūraciją. Postman kolekcija naudojama papildomai rankinei API patikrai.
 
-## Kodo padengimo ataskaita (JaCoCo)
-
-JaCoCo HTML ataskaita generuojama vykdant:
-
-```bash
-.\mvnw.cmd clean verify -Dspring.profiles.active=test
-```
-
-Ataskaitos vieta:
-
-```text
-target/site/jacoco/index.html
-```
-
-Pagal naujausią pateiktą JaCoCo ataskaitą užfiksuoti rezultatai:
-
-| Rodiklis | Padengimas |
-|---|---:|
-| Instructions | **85 %** |
-| Branches | **82 %** |
-| Lines | **86 %** |
-| Methods | **88 %** |
-| Classes | **91 %** |
-
-Paketų padengimas:
-
-| Paketas | Padengimas |
-|---|---:|
-| `security` | 88 % |
-| `resource` | 23 % |
-| `mapper` | 73 % |
-| `dto` | 81 % |
-| `service` | 97 % |
-| `model` | 97 % |
-| `client` | 91 % |
-| `client.response` | 96 % |
-| `config` | 100 % |
-| `exception` | 100 % |
-
-Dviejų studentų grupei projekto užduotyje nustatytas tikslas – ne mažiau kaip 75 % kodo padengimo arba bent 35 prasmingi Unit testai. Naujausioje pateiktoje ataskaitoje Instructions padengimas šį procentinį tikslą viršija. Rezultatai gali keistis papildžius testus.
-
 ## CI automatizacija (GitHub Actions)
 
 GitHub Actions konfigūracijos failas:
