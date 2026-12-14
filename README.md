@@ -222,10 +222,6 @@ GitHub Actions konfigūracijos failas:
 
 Pagal projekto dokumentaciją workflow paleidžiamas po `push` arba `pull_request`, paruošia Java 21 aplinką, vykdo Maven `clean verify` ir įkelia JaCoCo ataskaitą kaip artefaktą.
 
-**Svarbu:** prieš galutinį pateikimą patikrinkite tikrą workflow konfigūraciją ir naujausią GitHub Actions vykdymą. CI duomenų bazės konfigūraciją README reikia aprašyti tiksliai taip, kaip ji nustatyta workflow faile.
-
-GitHub saugykla: https://github.com/Gurar/Renginiu-rezervavimo-sistema
-
 ### Paskutinio CI vykdymo įrodymas
 
 Prieš pateikdami dokumentaciją įkelkite naujausio sėkmingo GitHub Actions vykdymo ekrano kopiją, kurioje matyti `Backend Tests` darbo sėkmingas užbaigimas. Taip pat pridėkite JaCoCo ataskaitos arba atsisiųsto artefakto ekrano kopiją.
