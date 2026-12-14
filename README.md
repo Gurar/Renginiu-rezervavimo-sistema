@@ -103,10 +103,9 @@ Renginių gavimui iš Ticketmaster API reikalingas `TICKETMASTER_API_KEY` aplink
 
 Application.properties:
 
-```
+`
 ticketmaster.api.key="JUSU_TICKETMASTER_API_RAKTAS"
-.\mvnw.cmd spring-boot:run
-```
+`
 
 ## Duomenų bazė
 
