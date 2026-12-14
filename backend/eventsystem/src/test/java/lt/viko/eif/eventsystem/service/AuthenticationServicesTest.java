@@ -139,6 +139,70 @@ public class AuthenticationServicesTest {
         assertThat(response.getToken()).isEqualTo("jwt-token");
 
     }
+
+    @Test
+    void shouldStoreEncodedPasswordAndMapUserFields() {
+        SignupRequest request = buildSignupRequest();
+        when(encoder.encode("1234")).thenReturn("encoded-password");
+        when(userRepository.save(any(lt.viko.eif.eventsystem.model.User.class))).thenAnswer(i -> i.getArgument(0));
+
+        authenticationServices.registerUser(request);
+
+        org.mockito.ArgumentCaptor<UserCredential> credential = org.mockito.ArgumentCaptor.forClass(UserCredential.class);
+        verify(userCredentialRepository).save(credential.capture());
+        assertThat(credential.getValue().getPassword()).isEqualTo("encoded-password");
+        assertThat(credential.getValue().getUsername()).isEqualTo("admin");
+        assertThat(credential.getValue().getUser().getFirst_name()).isEqualTo("John");
+        assertThat(credential.getValue().getUser().getLast_name()).isEqualTo("Doe");
+        assertThat(credential.getValue().getUser().getEmail()).isEqualTo("john@test.com");
+    }
+
+    @Test
+    void shouldPropagateBadCredentials() {
+        SigninRequest signinRequest = new SigninRequest();
+        signinRequest.setUsername("admin");
+        signinRequest.setPassword("wrong");
+        when(authenticationManager.authenticate(any())).thenThrow(new org.springframework.security.authentication.BadCredentialsException("bad"));
+
+        assertThatThrownBy(() -> authenticationServices.authenticateUser(signinRequest))
+                .isInstanceOf(org.springframework.security.authentication.BadCredentialsException.class);
+        verify(jwtUtil, never()).generateToken(any());
+    }
+
+    @Test
+    void shouldReturnTokenForCredentialObject() {
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getPrincipal()).thenReturn(new User("admin", "pwd", List.of()));
+        when(authenticationManager.authenticate(any())).thenReturn(authentication);
+        when(jwtUtil.generateToken("admin")).thenReturn("jwt");
+
+        String token = authenticationServices.authenticateUser(new UserCredential(null, "admin", "1234"), null);
+
+        assertThat(token).isEqualTo("jwt");
+    }
+
+    @Test
+    void shouldReturnAuthenticationName() {
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getName()).thenReturn("admin");
+
+        assertThat(authenticationServices.auth(authentication)).isEqualTo("admin");
+    }
+
+    @Test
+    void shouldFailWhenCredentialMissingAfterAuthentication() {
+        SigninRequest signinRequest = new SigninRequest();
+        signinRequest.setUsername("admin");
+        signinRequest.setPassword("1234");
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getPrincipal()).thenReturn(new User("admin", "pwd", List.of()));
+        when(authenticationManager.authenticate(any())).thenReturn(authentication);
+        when(userCredentialRepository.findByUsername("admin")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> authenticationServices.authenticateUser(signinRequest))
+                .isInstanceOf(java.util.NoSuchElementException.class);
+    }
+
     private SignupRequest buildSignupRequest() {
         SignupRequest request = new SignupRequest();
         request.setUsername("admin");
@@ -149,3 +213,4 @@ public class AuthenticationServicesTest {
         return request;
     }
 }
+

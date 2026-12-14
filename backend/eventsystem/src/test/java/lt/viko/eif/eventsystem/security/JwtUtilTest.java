@@ -87,3 +87,4 @@ public class JwtUtilTest {
                 .isInstanceOf(WeakKeyException.class);
     }
 }
+

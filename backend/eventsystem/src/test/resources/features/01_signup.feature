@@ -22,7 +22,7 @@ Feature: User registration
     And user provides email "jonas@test.com"
     And user provides first name "Jonas"
     And user provides last name "Jonaitis"
-    And user already exists in the system
+    And user already exists with the same username
     When user sends POST request to "/api/auth/signup"
     Then response status should be 400
     And response should contain message "User already exists"
@@ -34,7 +34,7 @@ Feature: User registration
     And user provides email "jonas@test.com"
     And user provides first name "Jonas"
     And user provides last name "Jonaitis"
-    And user already exists in the system
+    And user already exists with the same email
     When user sends POST request to "/api/auth/signup"
     Then response status should be 400
     And response should contain message "Email already exists"
@@ -59,7 +59,7 @@ Feature: User registration
     And user provides last name "Jonaitis"
     When user sends POST request to "/api/auth/signup"
     Then response status should be 400
-    And response should contain message "Invalid email format"
+    And response should contain validation error "Invalid email format"
 
 #  Scenario: Password encryption
 #

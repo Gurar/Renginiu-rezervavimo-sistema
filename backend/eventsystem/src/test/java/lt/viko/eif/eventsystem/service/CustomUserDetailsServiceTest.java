@@ -63,3 +63,4 @@ public class CustomUserDetailsServiceTest {
         org.junit.jupiter.api.Assertions.assertTrue(ex.getMessage().contains("ghost"));
     }
 }
+

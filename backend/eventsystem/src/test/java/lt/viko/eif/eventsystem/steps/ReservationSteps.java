@@ -1,10 +1,10 @@
 package lt.viko.eif.eventsystem.steps;
 
 import io.cucumber.java.en.Given;
-import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.RestAssured;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.notNullValue;
 
 public class ReservationSteps {
@@ -23,22 +23,23 @@ public class ReservationSteps {
     public void userSendsPostRequestWithoutToken(String endpoint) {
         state.response = RestAssured.given()
                 .contentType("application/json")
-                .body("{\"eventId\": \"" + state.eventId + "\"}")
+                .body(java.util.Map.of("eventId", state.eventId))
                 .post(endpoint);
     }
 
-    @Then("response should contain reservationId")
+    @io.cucumber.java.en.Then("response should contain reservationId")
     public void responseShouldContainReservationId() {
         state.response.then().body("reservationId", notNullValue());
     }
 
-    @Then("response should contain reservation self link")
+    @io.cucumber.java.en.Then("response should contain reservation self link")
     public void responseShouldContainReservationSelfLink() {
         state.response.then().body("links.find { it.rel == 'self' }.href", notNullValue());
     }
 
-    @Then("response should contain reservation cancel link")
+    @io.cucumber.java.en.Then("response should contain reservation cancel link")
     public void responseShouldContainReservationCancelLink() {
         state.response.then().body("links.find { it.rel == 'cancel' }.href", notNullValue());
     }
+
 }

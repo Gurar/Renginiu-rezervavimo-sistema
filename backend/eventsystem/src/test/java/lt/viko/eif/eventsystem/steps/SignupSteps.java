@@ -2,49 +2,56 @@ package lt.viko.eif.eventsystem.steps;
 
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
-
 import io.restassured.RestAssured;
+import lt.viko.eif.eventsystem.dto.SignupRequest;
 
-
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.notNullValue;
 
 public class SignupSteps {
-
     private final SharedState state;
-
 
     public SignupSteps(SharedState state) {
         this.state = state;
     }
 
-
-    @Given( "user provides email {string}" )
-    public void userProvidesEmail( String email ) {
-        state.request.setEmail(email);
+    @Given("user already exists with the same username")
+    public void userAlreadyExistsWithSameUsername() {
+        SignupRequest existing = copyRequest();
+        existing.setEmail("existing_" + System.nanoTime() + "@example.com");
+        createExistingUser(existing);
     }
 
-    @Given("user provides first name {string}")
-    public void userProvidesFirstName(String firstName) {
-        state.request.setFirstName(firstName);
+    @Given("user already exists with the same email")
+    public void userAlreadyExistsWithSameEmail() {
+        SignupRequest existing = copyRequest();
+        existing.setUsername("existing_" + System.nanoTime());
+        createExistingUser(existing);
     }
 
-    @Given ("user provides last name {string}")
-    public void userProvidesLastName(String lastName) {
-        state.request.setLastName(lastName);
+    private SignupRequest copyRequest() {
+        SignupRequest copy = new SignupRequest();
+        copy.setUsername(state.request.getUsername());
+        copy.setPassword(state.request.getPassword());
+        copy.setEmail(state.request.getEmail());
+        copy.setFirstName(state.request.getFirstName());
+        copy.setLastName(state.request.getLastName());
+        return copy;
     }
 
-
-    @Given("user already exists in the system")
-    public void userAlreadyExistsInSystem() {
-        RestAssured.given()
+    private void createExistingUser(SignupRequest signup) {
+        var response = RestAssured.given()
                 .contentType("application/json")
-                .body(state.request)
+                .body(signup)
                 .post("/api/auth/signup");
-    }
 
+        assertThat(response.statusCode())
+                .as("Paruošiamasis vartotojas turi būti sukurtas: " + response.asString())
+                .isEqualTo(201);
+    }
 
     @Then("response should contain userId")
-    public void responseShouldContainUserId(){
+    public void responseShouldContainUserId() {
         state.response.then().body("userId", notNullValue());
     }
 

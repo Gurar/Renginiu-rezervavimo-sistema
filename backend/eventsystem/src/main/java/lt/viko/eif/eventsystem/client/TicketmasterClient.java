@@ -1,3 +1,4 @@
+
 package lt.viko.eif.eventsystem.client;
 
 import lt.viko.eif.eventsystem.client.response.TicketmasterEvent;
@@ -72,3 +73,4 @@ public class TicketmasterClient {
         }
     }
 }
+

@@ -6,8 +6,9 @@ import lt.viko.eif.eventsystem.dto.SignupRequest;
 public class SharedState {
     public SignupRequest request = new SignupRequest();
     public Response response;
-    public int statusCode;
-    public String responseBody;
     public String token;
     public String eventId;
+    public String username;
+    public String password;
+    public String email;
 }

@@ -29,6 +29,13 @@ public class ReservationService {
 
         TicketmasterEvent ticketmasterEvent = ticketmasterClient.getEventById(eventId);
 
+        if (ticketmasterEvent == null ||
+                ticketmasterEvent.getDates() == null ||
+                ticketmasterEvent.getDates().getStart() == null ||
+                ticketmasterEvent.getDates().getStart().getLocalDate() == null) {
+            throw new CustomException("Invalid event date");
+        }
+
         LocalDateTime eventDate = LocalDateTime.parse(ticketmasterEvent.getDates().getStart().getLocalDate() + "T20:00:00");
 
 //        if (eventDate.isBefore(LocalDateTime.now()))

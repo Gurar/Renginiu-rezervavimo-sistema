@@ -10,6 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -21,6 +22,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AuthJwtTokenFilterTest {
+
     @Mock private JwtUtil jwtUtil;
     @Mock private CustomUserDetailsService userDetailsService;
     @Mock private FilterChain chain;
@@ -30,6 +32,7 @@ class AuthJwtTokenFilterTest {
 
     @BeforeEach
     void setUp() {
+        SecurityContextHolder.clearContext();
         filter = new AuthJwtTokenFilter(jwtUtil, userDetailsService);
         response = new MockHttpServletResponse();
     }
@@ -50,16 +53,38 @@ class AuthJwtTokenFilterTest {
     }
 
     @Test
+    void shouldSkipTokenCheckForEventsList() throws Exception {
+        MockHttpServletRequest request = request("/api/events", "Bearer some-token");
+
+        filter.doFilter(request, response, chain);
+
+        verifyNoInteractions(jwtUtil, userDetailsService);
+        verify(chain).doFilter(request, response);
+    }
+
+    @Test
+    void shouldSkipTokenCheckForEventDetails() throws Exception {
+        MockHttpServletRequest request = request("/api/events/123", "Bearer some-token");
+
+        filter.doFilter(request, response, chain);
+
+        verifyNoInteractions(jwtUtil, userDetailsService);
+        verify(chain).doFilter(request, response);
+    }
+
+    @Test
     void shouldAuthenticateUserWithValidToken() throws Exception {
         MockHttpServletRequest request = request("/api/reservation", "Bearer good-token");
         when(jwtUtil.validateJwtToken("good-token")).thenReturn(true);
         when(jwtUtil.getUserFromToken("good-token")).thenReturn("admin");
-        when(userDetailsService.loadUserByUsername("admin")).thenReturn(new User("admin", "pwd", List.of()));
+        when(userDetailsService.loadUserByUsername("admin"))
+                .thenReturn(new User("admin", "pwd", List.of()));
 
         filter.doFilter(request, response, chain);
 
-        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
-        assertThat(SecurityContextHolder.getContext().getAuthentication().getName()).isEqualTo("admin");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        assertThat(authentication).isNotNull();
+        assertThat(authentication.getName()).isEqualTo("admin");
         verify(chain).doFilter(request, response);
     }
 
@@ -82,7 +107,7 @@ class AuthJwtTokenFilterTest {
         filter.doFilter(request, response, chain);
 
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
-        verifyNoInteractions(jwtUtil);
+        verifyNoInteractions(jwtUtil, userDetailsService);
         verify(chain).doFilter(request, response);
     }
 
@@ -93,7 +118,8 @@ class AuthJwtTokenFilterTest {
         filter.doFilter(request, response, chain);
 
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
-        verifyNoInteractions(jwtUtil);
+        verifyNoInteractions(jwtUtil, userDetailsService);
+        verify(chain).doFilter(request, response);
     }
 
     @Test
@@ -101,7 +127,8 @@ class AuthJwtTokenFilterTest {
         MockHttpServletRequest request = request("/api/reservation", "Bearer token");
         when(jwtUtil.validateJwtToken("token")).thenReturn(true);
         when(jwtUtil.getUserFromToken("token")).thenReturn("deleted");
-        when(userDetailsService.loadUserByUsername("deleted")).thenThrow(new UsernameNotFoundException("not found"));
+        when(userDetailsService.loadUserByUsername("deleted"))
+                .thenThrow(new UsernameNotFoundException("not found"));
 
         filter.doFilter(request, response, chain);
 
@@ -110,11 +137,11 @@ class AuthJwtTokenFilterTest {
     }
 
     private MockHttpServletRequest request(String path, String authorization) {
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", path);
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", path);
         request.setServletPath(path);
-        if (authorization != null)
+        if (authorization != null) {
             request.addHeader("Authorization", authorization);
+        }
         return request;
     }
 }
-

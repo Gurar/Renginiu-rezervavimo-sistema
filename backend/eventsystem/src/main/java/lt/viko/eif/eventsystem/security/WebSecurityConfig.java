@@ -54,7 +54,7 @@ public class WebSecurityConfig {
                 )
                 .authorizeHttpRequests(a ->
                         a.requestMatchers(
-                                "/api/auth/signin", "/api/auth/signup", "/api/events",  "/h2-console/**").permitAll()
+                                "/api/auth/**", "/api/events","/api/events/**", "/h2-console/**", "/error").permitAll()
                                 .anyRequest().authenticated()
                 );
 

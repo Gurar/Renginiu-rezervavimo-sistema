@@ -3,6 +3,7 @@ package lt.viko.eif.eventsystem.service;
 import lt.viko.eif.eventsystem.client.TicketmasterClient;
 import lt.viko.eif.eventsystem.client.response.TicketmasterResponse;
 import lt.viko.eif.eventsystem.dto.EventResponse;
+import lt.viko.eif.eventsystem.exception.CustomException;
 import lt.viko.eif.eventsystem.mapper.EventMapper;
 import org.springframework.stereotype.Service;
 
@@ -26,14 +27,24 @@ public class EventService {
     }
 
     public List<EventResponse> getEvents() {
-        if ( cachedEvents != null && lastFetchTime != null && lastFetchTime.plusMinutes(5).isAfter(LocalDateTime.now()) )
-            return cachedEvents.getEmbedded().getEvents().stream().map(eventMapper::toEventResponse).toList();
+        if (cachedEvents == null ||
+                lastFetchTime == null ||
+                !lastFetchTime.plusMinutes(5).isAfter(LocalDateTime.now())) {
 
-        cachedEvents = ticketmasterClient.getEvents();
+            cachedEvents = ticketmasterClient.getEvents();
+            lastFetchTime = LocalDateTime.now();
+        }
 
-        lastFetchTime = LocalDateTime.now();
+        if (cachedEvents == null ||
+                cachedEvents.getEmbedded() == null ||
+                cachedEvents.getEmbedded().getEvents() == null) {
+            throw new CustomException("No events available");
+        }
 
-        return cachedEvents.getEmbedded().getEvents().stream().map(eventMapper::toEventResponse).toList();
+        return cachedEvents.getEmbedded().getEvents()
+                .stream()
+                .map(eventMapper::toEventResponse)
+                .toList();
     }
 
     public TicketmasterResponse getEventsAll() {
