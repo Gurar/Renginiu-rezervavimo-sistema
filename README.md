@@ -57,10 +57,10 @@ Renginiu-rezervavimo-sistema/
 
 ## Komanda
 
-| Komandos narys | Atsakomybės |
+| Komandos narys |
 |---|---|
-| `[Kirill Korobov]` |
-| `[Ježy Kozlovski]` | 
+| `Kirill Korobov` |
+| `Ježy Kozlovski` | 
 
 ## Reikalavimai aplinkai
 
