@@ -1,0 +1,153 @@
+{
+  "info": {
+    "_postman_id": "8c43c36e-6a5b-4b9e-9f8c-4c7e9f4d2a11",
+    "name": "Renginių rezervavimo sistema - API testai",
+    "description": "Postman kolekcija pagal pateiktą Spring Boot/Jersey projektą ir Cucumber feature failus. Paleidžiama per Collection Runner. Prieš paleidžiant įsitikinkite, kad backend veikia http://localhost:8080. Registracija sukuria vieną unikalų testinį vartotoją; prisijungimo ir rezervacijos užklausos naudoja jo JWT. Pastaba: pagal dabartinį CustomExceptionMapper neegzistuojantis renginys grąžinamas kaip 400, nors Cucumber feature tikisi 404. Vietų išnaudojimo scenarijus paliktas atskirai, nes nėra viešo API endpointo, kuris nustatytų renginio vietų skaičių.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "username", "value": "", "type": "string" },
+    { "key": "email", "value": "", "type": "string" },
+    { "key": "password", "value": "Test1234", "type": "string" },
+    { "key": "firstName", "value": "Postman", "type": "string" },
+    { "key": "lastName", "value": "Test", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "eventId", "value": "", "type": "string" },
+    { "key": "reservationId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01 - Registracija",
+      "item": [
+        {
+          "name": "01.1 - Sėkminga registracija (sukuria unikalų vartotoją)",
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+            "const suffix = Date.now().toString();",
+            "pm.collectionVariables.set('username', 'postman_' + suffix);",
+            "pm.collectionVariables.set('email', 'postman_' + suffix + '@example.com');"
+          ] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 201 Created', function () { pm.response.to.have.status(201); });",
+            "const body = pm.response.json();",
+            "pm.test('Atsakyme yra userId', function () { pm.expect(body.userId).to.exist; });",
+            "pm.test('Atsakyme yra registracijos nuorodos', function () { pm.expect(body.links).to.be.an('array').that.is.not.empty; });",
+            "pm.collectionVariables.set('registeredUserId', body.userId);"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"email\": \"{{email}}\",\n  \"firstName\": \"{{firstName}}\",\n  \"lastName\": \"{{lastName}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/signup", "description": "Sukuria unikalų vartotoją, kad pakartotinis kolekcijos paleidimas nesusidurtų su jau egzistuojančiu username/email." }
+        },
+        {
+          "name": "01.2 - Registracija su egzistuojančiu username",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 400 Bad Request', function () { pm.response.to.have.status(400); });",
+            "pm.test('Klaidos pranešimas apie esamą vartotoją', function () { pm.expect(pm.response.json().message).to.eql('User already exists'); });"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"email\": \"duplicate_username_{{username}}@example.com\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Duplicate\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/signup" }
+        },
+        {
+          "name": "01.3 - Registracija su egzistuojančiu email",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 400 Bad Request', function () { pm.response.to.have.status(400); });",
+            "pm.test('Klaidos pranešimas apie esamą email', function () { pm.expect(pm.response.json().message).to.eql('Email already exists'); });"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"email_duplicate_{{username}}\",\n  \"password\": \"{{password}}\",\n  \"email\": \"{{email}}\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Duplicate\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/signup" }
+        },
+        {
+          "name": "01.4 - Registracija su tuščiais laukais",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 400 Bad Request', function () { pm.response.to.have.status(400); });",
+            "pm.test('Grąžintas JSON atsakymas', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json'); });"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"\",\n  \"password\": \"\",\n  \"email\": \"\",\n  \"firstName\": \"\",\n  \"lastName\": \"\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/signup" }
+        },
+        {
+          "name": "01.5 - Registracija su neteisingu email",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 400 Bad Request', function () { pm.response.to.have.status(400); });",
+            "pm.test('Klaidos atsakyme nurodytas email formatas', function () { pm.expect(pm.response.text().toLowerCase()).to.include('email'); });"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"invalid_email_{{username}}\",\n  \"password\": \"{{password}}\",\n  \"email\": \"invalid-email\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Invalid\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/signup" }
+        }
+      ]
+    },
+    {
+      "name": "02 - Autentifikacija",
+      "item": [
+        {
+          "name": "02.1 - Sėkmingas prisijungimas ir JWT išsaugojimas",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 200 OK', function () { pm.response.to.have.status(200); });",
+            "const body = pm.response.json();",
+            "pm.test('Atsakyme yra vartotojo vardas', function () { pm.expect(body.username).to.eql(pm.collectionVariables.get('username')); });",
+            "pm.test('Atsakyme yra JWT tokenas', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });",
+            "pm.test('Atsakyme yra userId ir links', function () { pm.expect(body.userId).to.exist; pm.expect(body.links).to.be.an('array').that.is.not.empty; });",
+            "pm.collectionVariables.set('token', body.token);"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/signin" }
+        },
+        {
+          "name": "02.2 - Prisijungimas su tuščiais laukais",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 400 Bad Request', function () { pm.response.to.have.status(400); });"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"\",\n  \"password\": \"\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/signin" }
+        },
+        {
+          "name": "02.3 - Prisijungimas su neegzistuojančiu vartotoju",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 400 Bad Request pagal AuthenticationResource', function () { pm.response.to.have.status(400); });",
+            "pm.test('Atsakyme yra message', function () { pm.expect(pm.response.json().message).to.exist; });"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"user_does_not_exist_987654\",\n  \"password\": \"Wrong1234\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/signin" }
+        }
+      ]
+    },
+    {
+      "name": "03 - Renginių peržiūra",
+      "item": [
+        {
+          "name": "03.1 - Gauti renginių sąrašą (išsaugo pirmo renginio ID)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 200 OK', function () { pm.response.to.have.status(200); });",
+            "const body = pm.response.json();",
+            "pm.test('Atsakymas yra renginių masyvas', function () { pm.expect(body).to.be.an('array'); });",
+            "pm.test('Yra bent vienas renginys', function () { pm.expect(body.length).to.be.greaterThan(0); });",
+            "if (body.length > 0) { const event = body[0]; pm.collectionVariables.set('eventId', event.id); pm.test('Pirmas renginys turi title/date/address/image', function () { pm.expect(event.title).to.exist; pm.expect(event.eventDate).to.exist; pm.expect(event.address).to.exist; pm.expect(event.image).to.exist; }); }"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/api/events", "description": "Renginių sąrašas yra viešas pagal dabartinį WebSecurityConfig. Pirmo renginio ID išsaugomas kolekcijos kintamajame rezervacijos testui." }
+        }
+      ]
+    },
+    {
+      "name": "04 - Rezervacijos",
+      "item": [
+        {
+          "name": "04.1 - Sėkminga rezervacija (naudoja JWT ir pirmą renginį)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 201 Created', function () { pm.response.to.have.status(201); });",
+            "const body = pm.response.json();",
+            "pm.test('Yra reservationId', function () { pm.expect(body.reservationId).to.exist; });",
+            "pm.test('Yra sėkmės pranešimas', function () { pm.expect(body.message).to.eql('Reservation created successfully'); });",
+            "pm.test('Yra rezervacijos nuorodos', function () { pm.expect(body.links).to.be.an('array').that.is.not.empty; });",
+            "pm.collectionVariables.set('reservationId', body.reservationId);"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "raw", "raw": "{\n  \"eventId\": \"{{eventId}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/reservation", "description": "Priklauso nuo sėkmingų 02.1 ir 03.1 užklausų. Pirmas renginys turi turėti galiojantį Ticketmaster ID." }
+        },
+        {
+          "name": "04.2 - Rezervacija be JWT (401)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statusas 401 Unauthorized', function () { pm.response.to.have.status(401); });"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"eventId\": \"{{eventId}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/reservation" }
+        },
+        {
+          "name": "04.3 - Rezervacija neegzistuojančio renginio (pagal dabartinę realizaciją 400)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Dabartinis CustomExceptionMapper grąžina 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('Atsakyme yra Event not found', function () { pm.expect(pm.response.json().message).to.eql('Event not found'); });"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "raw", "raw": "{\n  \"eventId\": \"nonExistentId_987654321\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/reservation", "description": "Pagal pateiktą kodą TicketmasterClient meta CustomException, o CustomExceptionMapper visoms tokioms klaidoms grąžina 400. Cucumber scenarijus šiuo metu tikisi 404 - tai atskiras neatitikimas." }
+        }
+      ]
+    }
+  ]
+}
