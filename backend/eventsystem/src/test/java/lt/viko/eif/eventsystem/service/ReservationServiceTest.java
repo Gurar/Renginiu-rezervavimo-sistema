@@ -26,6 +26,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -165,6 +166,11 @@ class ReservationServiceTest {
                 .isInstanceOf(DateTimeParseException.class);
 
         verifyNoInteractions(reservationRepository);
+    }
+
+    @Test
+    void shouldFail() {
+        assertEquals(1,2);
     }
 
     private TicketmasterEvent tmEvent(String localDate) {
