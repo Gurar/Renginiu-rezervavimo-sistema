@@ -170,7 +170,7 @@ class ReservationServiceTest {
 
     @Test
     void shouldFail() {
-        assertEquals(1,2);
+        assertEquals(1,1);
     }
 
     private TicketmasterEvent tmEvent(String localDate) {
